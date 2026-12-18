@@ -80,7 +80,7 @@
     const profit = lastValue - totalInvested;
     const profitPct = totalInvested > 0 ? (profit / totalInvested) * 100 : 0;
 
-    document.getElementById('kpi-day').textContent = dayNumber + ' / 1825';
+    document.getElementById('kpi-day').textContent = dayNumber;
     document.getElementById('kpi-day-hint').textContent =
       'с ' + fmtDate(DATA.startDate);
 
@@ -240,200 +240,6 @@
         renderChart(currentRange);
       });
     });
-  };
-
-  /* ---------- Heatmap ---------- */
-  const renderHeatmap = () => {
-    const container = document.getElementById('heatmap');
-    if (!container) return;
-
-    container.innerHTML = '';
-
-    const start = parseDate(DATA.startDate);
-    const today = new Date();
-    const lastDealDate = dealsSorted.length
-      ? parseDate(dealsSorted[dealsSorted.length - 1].date)
-      : start;
-
-    const dealsByDate = {};
-    dealsSorted.forEach((d) => {
-      dealsByDate[d.date] = d;
-    });
-
-    // Показываем 26 недель (полгода), начиная с даты старта,
-    // но не дальше последней сделки. Если старт в будущем — показываем от старта.
-    const endRef = lastDealDate > start ? lastDealDate : start;
-    const totalDays = diffDays(start, endRef) + 1;
-
-    // Строим сетку: 7 строк (дни недели) × N колонок (недели)
-    // День недели: 0 — пн ... 6 — вс
-    const startWeekday = (start.getDay() + 6) % 7; // 0 = понедельник
-
-    const totalCells = startWeekday + totalDays;
-    const totalWeeks = Math.ceil(totalCells / 7);
-
-    const grid = document.createElement('div');
-    grid.style.display = 'contents';
-
-    for (let w = 0; w < totalWeeks; w++) {
-      for (let d = 0; d < 7; d++) {
-        const cellIndex = w * 7 + d;
-        const dayOffset = cellIndex - startWeekday;
-
-        const cell = document.createElement('button');
-        cell.type = 'button';
-        cell.className = 'heatmap-cell';
-        cell.setAttribute('aria-label', '');
-
-        if (dayOffset < 0 || dayOffset >= totalDays) {
-          cell.classList.add('is-future');
-          cell.style.visibility = 'hidden';
-          cell.tabIndex = -1;
-          container.appendChild(cell);
-          continue;
-        }
-
-        const cellDate = new Date(start.getTime() + dayOffset * DAY_MS);
-        const iso = cellDate.toISOString().slice(0, 10);
-        const deal = dealsByDate[iso];
-
-        if (deal) {
-          const level = deal.amount >= 200 ? 3 : deal.amount >= 100 ? 2 : 1;
-          cell.classList.add('level-' + level);
-          cell.dataset.date = iso;
-          cell.dataset.tooltip =
-            fmtDate(iso) + ' — ' + deal.asset + ' • ' + fmtMoney(deal.amount);
-          cell.setAttribute(
-            'aria-label',
-            fmtDate(iso) + ', вложено ' + fmtMoney(deal.amount) + ', ' + deal.asset
-          );
-        } else {
-          cell.classList.add('level-0');
-          cell.dataset.date = iso;
-          cell.dataset.tooltip = fmtDate(iso) + ' — вложений не было';
-          cell.setAttribute('aria-label', fmtDate(iso) + ', вложений не было');
-        }
-
-        container.appendChild(cell);
-      }
-    }
-  };
-
-  const initHeatmapTooltip = () => {
-    const tooltip = document.getElementById('heatmapTooltip');
-    if (!tooltip) return;
-
-    const show = (target) => {
-      const text = target.dataset.tooltip;
-      if (!text) return;
-      tooltip.textContent = text;
-      tooltip.classList.add('is-visible');
-      tooltip.setAttribute('aria-hidden', 'false');
-
-      const rect = target.getBoundingClientRect();
-      const tipRect = tooltip.getBoundingClientRect();
-      let left = rect.left + rect.width / 2;
-      let top = rect.top - 8;
-
-      // ограничиваем по горизонтали
-      const minLeft = tipRect.width / 2 + 8;
-      const maxLeft = window.innerWidth - tipRect.width / 2 - 8;
-      left = Math.min(Math.max(left, minLeft), maxLeft);
-
-      if (top < 8) top = rect.bottom + tipRect.height + 8;
-
-      tooltip.style.left = left + 'px';
-      tooltip.style.top = top + 'px';
-    };
-
-    const hide = () => {
-      tooltip.classList.remove('is-visible');
-      tooltip.setAttribute('aria-hidden', 'true');
-    };
-
-    const heatmap = document.getElementById('heatmap');
-    heatmap.addEventListener('mouseover', (e) => {
-      const cell = e.target.closest('.heatmap-cell');
-      if (cell && !cell.classList.contains('is-future')) show(cell);
-    });
-    heatmap.addEventListener('mouseout', (e) => {
-      const cell = e.target.closest('.heatmap-cell');
-      if (cell) hide();
-    });
-    heatmap.addEventListener('click', (e) => {
-      const cell = e.target.closest('.heatmap-cell');
-      if (cell && !cell.classList.contains('is-future')) show(cell);
-    });
-    document.addEventListener('click', (e) => {
-      if (!e.target.closest('.heatmap-cell')) hide();
-    });
-    window.addEventListener('scroll', hide, { passive: true });
-  };
-
-  /* ---------- Calculator ---------- */
-  const calcState = {
-    amount: 100,
-    years: 1
-  };
-
-  const renderCalculator = () => {
-    const amountEl = document.getElementById('calcAmount');
-    const amountLabel = document.getElementById('calcAmountLabel');
-    const pillowEl = document.getElementById('calcPillow');
-    const investEl = document.getElementById('calcInvest');
-    const investHint = document.getElementById('calcInvestHint');
-
-    const daily = calcState.amount;
-    const years = calcState.years;
-    const days = years * 365;
-
-    const totalContrib = daily * days;
-
-    // Аннуитет с ежедневным пополнением под 15% годовых
-    const annualRate = 0.15;
-    const dailyRate = Math.pow(1 + annualRate, 1 / 365) - 1;
-
-    let futureValue;
-    if (dailyRate === 0) {
-      futureValue = totalContrib;
-    } else {
-      futureValue = daily * ((Math.pow(1 + dailyRate, days) - 1) / dailyRate);
-    }
-
-    const profit = futureValue - totalContrib;
-
-    amountLabel.textContent = fmtMoney(daily);
-    pillowEl.textContent = fmtMoney(totalContrib);
-    investEl.textContent = fmtMoney(futureValue);
-    investHint.textContent =
-      '+ ' + fmtMoney(profit) + ' чистой прибыли к вложенному';
-
-    amountEl.value = calcState.amount;
-  };
-
-  const initCalculator = () => {
-    const amountEl = document.getElementById('calcAmount');
-    const yearButtons = document.querySelectorAll('[data-years]');
-
-    amountEl.addEventListener('input', () => {
-      calcState.amount = Number(amountEl.value);
-      renderCalculator();
-    });
-
-    yearButtons.forEach((btn) => {
-      btn.addEventListener('click', () => {
-        yearButtons.forEach((b) => {
-          b.classList.remove('is-active');
-          b.setAttribute('aria-selected', 'false');
-        });
-        btn.classList.add('is-active');
-        btn.setAttribute('aria-selected', 'true');
-        calcState.years = Number(btn.dataset.years);
-        renderCalculator();
-      });
-    });
-
-    renderCalculator();
   };
 
   /* ---------- Tabs ---------- */
@@ -660,9 +466,6 @@
     renderKpi();
     initChartSwitcher();
     renderChart(currentRange);
-    renderHeatmap();
-    initHeatmapTooltip();
-    initCalculator();
     initTabs();
     initFeedControls();
     renderFeed();
