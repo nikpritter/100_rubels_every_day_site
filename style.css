@@ -472,6 +472,13 @@ img, svg {
   color: var(--color-text-muted);
 }
 
+.feed-card-tags {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
 .feed-asset-tag {
   display: inline-flex;
   align-items: center;
@@ -482,6 +489,7 @@ img, svg {
   font-weight: 600;
   background: var(--color-accent-soft);
   color: var(--color-accent-dark);
+  white-space: nowrap;
 }
 
 .feed-asset-tag[data-type="stock"] {
@@ -495,6 +503,34 @@ img, svg {
 .feed-asset-tag[data-type="cash"] {
   background: #e0e7ff;
   color: #4338ca;
+}
+
+.feed-payout-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  font-size: 12.5px;
+  font-weight: 600;
+  background: #e0f2fe;
+  color: #0369a1;
+  white-space: nowrap;
+}
+
+.feed-payout-tag[data-kind="dividend"] {
+  background: #ede9fe;
+  color: #6d28d9;
+}
+
+.feed-payout-tag[data-kind="coupon"] {
+  background: #fef3c7;
+  color: #b45309;
+}
+
+.feed-payout-tag[data-kind="other"] {
+  background: #e0f2fe;
+  color: #0369a1;
 }
 
 .feed-card-title {

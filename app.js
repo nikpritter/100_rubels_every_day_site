@@ -45,6 +45,21 @@
 
   const diffDays = (a, b) => Math.floor((b - a) / DAY_MS);
 
+  /* ---------- Payout helpers ---------- */
+  const PAYOUT_LABELS = {
+    dividend: 'Дивиденды',
+    coupon: 'Купон',
+    other: 'Выплата'
+  };
+
+  const hasPayout = (deal) => !!(deal && deal.payout && deal.payout.amount);
+
+  const fmtPayout = (payout) => {
+    if (!payout || !payout.amount) return '';
+    const label = PAYOUT_LABELS[payout.kind] || PAYOUT_LABELS.other;
+    return label + ' • ' + fmtMoney(payout.amount);
+  };
+
   /* ---------- Sorted deals ---------- */
   const dealsSorted = [...DATA.deals].sort((a, b) => a.date.localeCompare(b.date));
 
@@ -282,6 +297,7 @@
     const filtered = [...dealsSorted]
       .reverse()
       .filter((deal) => {
+        if (filter === 'payout') return hasPayout(deal);
         if (filter !== 'all' && deal.type !== filter) return false;
         if (!q) return true;
         const haystack = (
@@ -291,7 +307,8 @@
           ' ' +
           deal.asset +
           ' ' +
-          deal.ticker
+          deal.ticker +
+          (hasPayout(deal) ? ' ' + (PAYOUT_LABELS[deal.payout.kind] || PAYOUT_LABELS.other) : '')
         ).toLowerCase();
         return haystack.includes(q);
       });
@@ -321,14 +338,27 @@
       dateEl.className = 'feed-card-date';
       dateEl.textContent = fmtDate(deal.date);
 
+      const tagsWrap = document.createElement('div');
+      tagsWrap.className = 'feed-card-tags';
+
+      // Второй флажок — выплата — левее тега актива
+      if (hasPayout(deal)) {
+        const payoutTag = document.createElement('span');
+        payoutTag.className = 'feed-payout-tag';
+        payoutTag.dataset.kind = deal.payout.kind || 'other';
+        payoutTag.textContent = fmtPayout(deal.payout);
+        tagsWrap.appendChild(payoutTag);
+      }
+
       const tag = document.createElement('span');
       tag.className = 'feed-asset-tag';
       tag.dataset.type = deal.type;
       tag.textContent = deal.asset + ' • ' + fmtMoney(deal.amount);
+      tagsWrap.appendChild(tag);
 
       head.appendChild(dayEl);
       head.appendChild(dateEl);
-      head.appendChild(tag);
+      head.appendChild(tagsWrap);
 
       const title = document.createElement('h3');
       title.className = 'feed-card-title';
