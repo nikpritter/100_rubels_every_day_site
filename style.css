@@ -666,6 +666,39 @@ img, svg {
   color: var(--color-text-muted);
 }
 
+/* ---------- Footer contact ---------- */
+.footer-contact {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13.5px;
+  line-height: 1.45;
+}
+
+.footer-contact-line {
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+.footer-contact-mail {
+  color: var(--color-accent-dark);
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  transition: opacity 0.15s ease;
+  word-break: break-word;
+}
+
+.footer-contact-mail:hover {
+  opacity: 0.7;
+}
+
+.footer-contact-note {
+  font-size: 12px;
+  color: var(--color-text-muted);
+}
+
 /* ---------- Media queries ---------- */
 @media (min-width: 640px) {
   :root {
