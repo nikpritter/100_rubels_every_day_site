@@ -238,6 +238,11 @@ img, svg {
   gap: 12px;
 }
 
+/* На мобилке пятая карточка занимает всю ширину */
+.kpi-card:nth-child(5) {
+  grid-column: 1 / -1;
+}
+
 .kpi-card {
   background: var(--color-surface);
   border-radius: var(--radius-lg);
@@ -687,9 +692,14 @@ img, svg {
     font-size: 24px;
   }
 
+  /* На десктопе — 5 колонок, пятая карточка возвращается в сетку */
   .kpi-grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: 16px;
+  }
+
+  .kpi-card:nth-child(5) {
+    grid-column: auto;
   }
 
   .kpi-card {
@@ -697,7 +707,7 @@ img, svg {
   }
 
   .kpi-value {
-    font-size: 26px;
+    font-size: 22px;
   }
 
   .chart-wrap {
@@ -751,7 +761,7 @@ img, svg {
   }
 
   .kpi-value {
-    font-size: 30px;
+    font-size: 26px;
   }
 
   .chart-wrap {

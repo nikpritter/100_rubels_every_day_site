@@ -54,6 +54,9 @@
 
   const hasPayout = (deal) => !!(deal && deal.payout && deal.payout.amount);
 
+  const payoutAmount = (deal) =>
+    hasPayout(deal) ? deal.payout.amount : 0;
+
   const fmtPayout = (payout) => {
     if (!payout || !payout.amount) return '';
     const label = PAYOUT_LABELS[payout.kind] || PAYOUT_LABELS.other;
@@ -79,6 +82,7 @@
   /* ---------- KPI ---------- */
   const renderKpi = () => {
     const totalInvested = dealsSorted.reduce((sum, d) => sum + d.amount, 0);
+    const totalPayouts = dealsSorted.reduce((sum, d) => sum + payoutAmount(d), 0);
     const lastValue = dealsSorted.length
       ? dealsSorted[dealsSorted.length - 1].value
       : totalInvested;
@@ -112,6 +116,9 @@
     profitEl.classList.remove('kpi-profit-up', 'kpi-profit-down');
     if (profit > 0) profitEl.classList.add('kpi-profit-up');
     else if (profit < 0) profitEl.classList.add('kpi-profit-down');
+
+    const payoutsEl = document.getElementById('kpi-payouts');
+    if (payoutsEl) payoutsEl.textContent = fmtMoney(totalPayouts);
   };
 
   /* ---------- Chart ---------- */
