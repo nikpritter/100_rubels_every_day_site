@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>инвеСТудент — 100 ₽ в день в инвестиции. Открытый челлендж с 1 января 2027</title>
+  <meta name="description" content="Открытый инвестиционный дашборд студента: каждый день по 100 ₽ на Московской бирже. Живая статистика портфеля, дневник сделок и калькулятор будущих накоплений." />
+  <meta name="keywords" content="инвестиции, студент, челлендж, Мосбиржа, портфель, 100 рублей в день, инвеСТудент" />
+  <meta name="author" content="инвеСТудент" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="инвеСТудент — 100 ₽ в день в инвестиции" />
+  <meta property="og:description" content="Честный публичный эксперимент: студент инвестирует по 100 ₽ каждый день с 1 января 2027 года. Смотри живую статистику." />
+  <meta property="og:image" content="https://investudent.example/og-cover.jpg" />
+  <meta property="og:url" content="https://investudent.example/" />
+  <meta property="og:locale" content="ru_RU" />
+
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="инвеСТудент — 100 ₽ в день в инвестиции" />
+  <meta name="twitter:description" content="Открытый инвестиционный дашборд студента. Честный эксперимент с 1 января 2027." />
+
+  <link rel="canonical" href="https://investudent.example/" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📈</text></svg>" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="style.css" />
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
+  <script src="data.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Перейти к содержимому</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 17l5-5 4 3 6-7"/>
+            <path d="M14 8h4v4"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1 class="brand-name">инве<span>СТ</span>удент</h1>
+          <p class="brand-slogan">100 ₽ каждый день в инвестиции. Честный эксперимент с 1 января 2027</p>
+        </div>
+      </div>
+
+      <nav class="social-nav" aria-label="Социальные сети">
+        <a class="btn btn-primary" href="https://t.me/investudent" target="_blank" rel="noopener" aria-label="Telegram">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M9.78 18.65l.28-4.23 7.68-6.92c.34-.31-.07-.46-.52-.19L7.74 13.3 3.64 12c-.88-.25-.89-.86.2-1.3l15.97-6.16c.73-.33 1.43.18 1.15 1.3l-2.72 12.81c-.19.91-.74 1.13-1.5.71L12.6 16.3l-1.99 1.93c-.23.23-.42.42-.83.42z"/></svg>
+          <span>Telegram</span>
+        </a>
+        <a class="btn btn-ghost" href="https://youtube.com/@investudent" target="_blank" rel="noopener" aria-label="YouTube">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8zM9.6 15.6V8.4l6.2 3.6-6.2 3.6z"/></svg>
+          <span>YouTube</span>
+        </a>
+        <a class="btn btn-ghost" href="https://rutube.ru/channel/investudent" target="_blank" rel="noopener" aria-label="RUTUBE">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M4 4h11a4 4 0 0 1 0 8h-3l4 8h-3.5l-3.5-8H7v8H4V4zm3 3v4h8a1.5 1.5 0 0 0 0-3H7z"/></svg>
+          <span>RUTUBE</span>
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+
+    <section class="section section-kpi" aria-labelledby="kpi-title">
+      <div class="container">
+        <h2 id="kpi-title" class="visually-hidden">Ключевые метрики челленджа</h2>
+        <div class="kpi-grid">
+          <article class="kpi-card">
+            <p class="kpi-label">День челленджа</p>
+            <p class="kpi-value tabular" id="kpi-day">—</p>
+            <p class="kpi-hint" id="kpi-day-hint">с 1 января 2027</p>
+          </article>
+          <article class="kpi-card">
+            <p class="kpi-label">Вложено всего</p>
+            <p class="kpi-value tabular" id="kpi-invested">—</p>
+            <p class="kpi-hint">собственные средства</p>
+          </article>
+          <article class="kpi-card">
+            <p class="kpi-label">Стоимость портфеля</p>
+            <p class="kpi-value tabular" id="kpi-portfolio">—</p>
+            <p class="kpi-hint">рыночная оценка</p>
+          </article>
+          <article class="kpi-card kpi-card-accent">
+            <p class="kpi-label">Финансовый результат</p>
+            <p class="kpi-value tabular" id="kpi-profit">—</p>
+            <p class="kpi-hint" id="kpi-profit-pct">—</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="chart-title">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2 id="chart-title" class="section-title">Динамика портфеля</h2>
+            <p class="section-subtitle">Сумма вложений против рыночной стоимости</p>
+          </div>
+          <div class="range-switcher" role="tablist" aria-label="Период графика">
+            <button class="chip" role="tab" data-range="7" aria-selected="false">7 дней</button>
+            <button class="chip" role="tab" data-range="30" aria-selected="false">30 дней</button>
+            <button class="chip is-active" role="tab" data-range="all" aria-selected="true">Всё время</button>
+          </div>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="portfolioChart" aria-label="График динамики портфеля" role="img"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="heatmap-title">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2 id="heatmap-title" class="section-title">Трекер дисциплины</h2>
+            <p class="section-subtitle">Каждый зелёный квадрат — день, когда вложено 100 ₽</p>
+          </div>
+        </div>
+        <div class="heatmap-card">
+          <div class="heatmap" id="heatmap" role="grid" aria-label="Календарь дисциплины"></div>
+          <div class="heatmap-legend">
+            <span>Меньше</span>
+            <span class="legend-box level-0"></span>
+            <span class="legend-box level-1"></span>
+            <span class="legend-box level-2"></span>
+            <span class="legend-box level-3"></span>
+            <span>Больше</span>
+          </div>
+        </div>
+        <div class="tooltip" id="heatmapTooltip" role="tooltip" aria-hidden="true"></div>
+      </div>
+    </section>
+
+    <section class="section" aria-label="Рекламный блок">
+      <div class="container">
+        <div class="ad-slot-banner" id="adSlotBanner">
+          <!-- Сюда вставить код блока РСЯ -->
+          <span class="ad-slot-label">Реклама</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="calc-title">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2 id="calc-title" class="section-title">А что, если?</h2>
+            <p class="section-subtitle">Калькулятор: под подушкой vs инвестиции под 15% годовых</p>
+          </div>
+        </div>
+
+        <div class="calc-card">
+          <div class="calc-controls">
+            <div class="calc-field">
+              <label for="calcAmount" class="calc-label">Ежедневная сумма: <strong class="tabular" id="calcAmountLabel">100 ₽</strong></label>
+              <input type="range" id="calcAmount" min="50" max="500" step="10" value="100" />
+            </div>
+            <div class="calc-field">
+              <span class="calc-label">Срок:</span>
+              <div class="range-switcher" role="tablist" aria-label="Срок инвестирования">
+                <button class="chip is-active" role="tab" data-years="1" aria-selected="true">1 год</button>
+                <button class="chip" role="tab" data-years="3" aria-selected="false">3 года</button>
+                <button class="chip" role="tab" data-years="5" aria-selected="false">5 лет</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="calc-results">
+            <div class="calc-result calc-result-bad">
+              <p class="calc-result-label">Под подушкой</p>
+              <p class="calc-result-value tabular" id="calcPillow">—</p>
+              <p class="calc-result-hint">просто откладывать</p>
+            </div>
+            <div class="calc-result calc-result-good">
+              <p class="calc-result-label">В инвестициях под 15%</p>
+              <p class="calc-result-value tabular" id="calcInvest">—</p>
+              <p class="calc-result-hint" id="calcInvestHint">—</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="tables-title">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2 id="tables-title" class="section-title">Дневник и портфель</h2>
+            <p class="section-subtitle">Живая лента сделок и состав активов</p>
+          </div>
+        </div>
+
+        <div class="tabs" role="tablist" aria-label="Разделы данных">
+          <button class="tab is-active" role="tab" data-tab="feed" aria-selected="true" aria-controls="panel-feed" id="tab-feed">Дневник сделок</button>
+          <button class="tab" role="tab" data-tab="portfolio" aria-selected="false" aria-controls="panel-portfolio" id="tab-portfolio">Состав портфеля</button>
+        </div>
+
+        <div class="tab-panel" id="panel-feed" role="tabpanel" aria-labelledby="tab-feed">
+          <div class="feed-controls">
+            <div class="search-wrap">
+              <svg class="search-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+              <input type="search" id="feedSearch" class="search-input" placeholder="Поиск по заметкам..." aria-label="Поиск по заметкам" />
+            </div>
+            <div class="filter-chips" role="group" aria-label="Фильтр по типу актива">
+              <button class="chip is-active" data-filter="all">Все</button>
+              <button class="chip" data-filter="fund">Фонды</button>
+              <button class="chip" data-filter="stock">Акции</button>
+              <button class="chip" data-filter="bond">Облигации</button>
+              <button class="chip" data-filter="cash">Копилка</button>
+            </div>
+          </div>
+
+          <div class="feed" id="feedList"></div>
+        </div>
+
+        <div class="tab-panel is-hidden" id="panel-portfolio" role="tabpanel" aria-labelledby="tab-portfolio">
+          <div class="table-wrap">
+            <table class="portfolio-table" id="portfolioTable">
+              <thead>
+                <tr>
+                  <th scope="col">Тикер и название</th>
+                  <th scope="col" class="num">Количество</th>
+                  <th scope="col" class="num">Средняя цена</th>
+                  <th scope="col" class="num">Текущая стоимость</th>
+                  <th scope="col" class="num">Доля</th>
+                  <th scope="col" class="num">Доходность</th>
+                </tr>
+              </thead>
+              <tbody id="portfolioBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p class="footer-disclaimer">
+        Вся информация на сайте носит исключительно информационный характер, отражает личный опыт автора и не является индивидуальной инвестиционной рекомендацией (Не ИИР).
+      </p>
+      <nav class="footer-links" aria-label="Ссылки в подвале">
+        <a href="https://t.me/investudent" target="_blank" rel="noopener">Telegram</a>
+        <a href="https://youtube.com/@investudent" target="_blank" rel="noopener">YouTube</a>
+        <a href="https://rutube.ru/channel/investudent" target="_blank" rel="noopener">RUTUBE</a>
+      </nav>
+      <p class="footer-copy">© 2027 инвеСТудент</p>
+    </div>
+  </footer>
+</body>
+</html>
