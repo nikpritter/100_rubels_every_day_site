@@ -94,6 +94,12 @@ img, svg {
   left: 8px;
 }
 
+/* ---------- Feature flags ---------- */
+/* RUTUBE скрыт по умолчанию. Чтобы включить — поставь на <body> data-feature-rutube="on" */
+body[data-feature-rutube="off"] [data-feature="rutube"] {
+  display: none;
+}
+
 /* ---------- Utility ---------- */
 .container {
   width: 100%;
@@ -238,7 +244,6 @@ img, svg {
   gap: 12px;
 }
 
-/* На мобилке пятая карточка занимает всю ширину */
 .kpi-card:nth-child(5) {
   grid-column: 1 / -1;
 }
@@ -497,6 +502,11 @@ img, svg {
   white-space: nowrap;
 }
 
+.feed-asset-tag[data-type="deposit"] {
+  background: var(--color-accent-soft);
+  color: var(--color-accent-dark);
+}
+
 .feed-asset-tag[data-type="stock"] {
   background: #dbeafe;
   color: #1d4ed8;
@@ -551,7 +561,89 @@ img, svg {
   line-height: 1.55;
 }
 
+/* ---------- Sponsored feed card ---------- */
+.feed-card-ad {
+  padding: 0;
+  overflow: hidden;
+  position: relative;
+  border-color: var(--color-border);
+  background: var(--color-surface);
+}
+
+.feed-card-ad:hover {
+  transform: none;
+}
+
+.feed-card-ad .ad-link {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+  transition: opacity 0.15s ease;
+}
+
+.feed-card-ad .ad-link:hover {
+  opacity: 0.85;
+}
+
+.ad-media {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 360px;
+  max-width: 420px;
+  margin: 0 auto;
+  object-fit: contain;
+  background: #f3f4f6;
+}
+
+.ad-body {
+  padding: 12px 16px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ad-sponsor {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--color-text-muted);
+}
+
+.ad-title {
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--color-text);
+}
+
+.ad-subtitle {
+  font-size: 13px;
+  color: var(--color-text-muted);
+  line-height: 1.45;
+}
+
+.ad-mark {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  background: rgba(17, 24, 39, 0.75);
+  color: #fff;
+  backdrop-filter: blur(4px);
+}
+
 /* ---------- Portfolio table ---------- */
+.portfolio-controls {
+  margin-bottom: 12px;
+}
+
 .table-wrap {
   overflow-x: auto;
   background: var(--color-bg);
@@ -612,6 +704,13 @@ img, svg {
 .ticker-desc {
   font-size: 12px;
   color: var(--color-text-muted);
+}
+
+.portfolio-empty {
+  text-align: center;
+  padding: 32px 16px;
+  color: var(--color-text-muted);
+  font-size: 14px;
 }
 
 .positive {
@@ -725,7 +824,6 @@ img, svg {
     font-size: 24px;
   }
 
-  /* На десктопе — 5 колонок, пятая карточка возвращается в сетку */
   .kpi-grid {
     grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: 16px;
@@ -761,6 +859,10 @@ img, svg {
 
   .feed-card {
     padding: 20px;
+  }
+
+  .feed-card-ad {
+    padding: 0;
   }
 
   .footer-inner {

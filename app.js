@@ -52,10 +52,10 @@
     other: 'Выплата'
   };
 
-  const hasPayout = (deal) => !!(deal && deal.payout && deal.payout.amount);
+  const hasPayout = (entry) => !!(entry && entry.payout && entry.payout.amount);
 
-  const payoutAmount = (deal) =>
-    hasPayout(deal) ? deal.payout.amount : 0;
+  const payoutAmount = (entry) =>
+    hasPayout(entry) ? entry.payout.amount : 0;
 
   const fmtPayout = (payout) => {
     if (!payout || !payout.amount) return '';
@@ -63,33 +63,35 @@
     return label + ' • ' + fmtMoney(payout.amount);
   };
 
-  /* ---------- Sorted deals ---------- */
-  const dealsSorted = [...DATA.deals].sort((a, b) => a.date.localeCompare(b.date));
+  /* ---------- Diary sorted ---------- */
+  const diarySorted = [...DATA.diary].sort((a, b) => a.date.localeCompare(b.date));
 
   /* ---------- History (накопленные показатели по дням) ---------- */
-  const history = dealsSorted.map((deal, index) => {
+  const history = (() => {
     let invested = 0;
-    for (let i = 0; i <= index; i++) invested += dealsSorted[i].amount;
-    return {
-      day: deal.day,
-      date: deal.date,
-      invested,
-      value: deal.value,
-      deal
-    };
-  });
+    return diarySorted.map((entry) => {
+      invested += entry.deposit;
+      return {
+        day: entry.day,
+        date: entry.date,
+        invested,
+        value: entry.portfolioValue,
+        entry
+      };
+    });
+  })();
 
   /* ---------- KPI ---------- */
   const renderKpi = () => {
-    const totalInvested = dealsSorted.reduce((sum, d) => sum + d.amount, 0);
-    const totalPayouts = dealsSorted.reduce((sum, d) => sum + payoutAmount(d), 0);
-    const lastValue = dealsSorted.length
-      ? dealsSorted[dealsSorted.length - 1].value
+    const totalInvested = diarySorted.reduce((sum, d) => sum + d.deposit, 0);
+    const totalPayouts = diarySorted.reduce((sum, d) => sum + payoutAmount(d), 0);
+    const lastValue = diarySorted.length
+      ? diarySorted[diarySorted.length - 1].portfolioValue
       : totalInvested;
 
     const start = parseDate(DATA.startDate);
-    const lastDate = dealsSorted.length
-      ? parseDate(dealsSorted[dealsSorted.length - 1].date)
+    const lastDate = diarySorted.length
+      ? parseDate(diarySorted[diarySorted.length - 1].date)
       : start;
     const today = new Date();
     const refDate = lastDate > today ? lastDate : today;
@@ -107,8 +109,7 @@
     document.getElementById('kpi-portfolio').textContent = fmtMoney(lastValue);
 
     const profitEl = document.getElementById('kpi-profit');
-    profitEl.textContent =
-      (profit > 0 ? '+' : '') + fmtMoney(Math.abs(profit) === 0 ? 0 : profit);
+    profitEl.textContent = (profit > 0 ? '+' : '') + fmtMoney(profit);
 
     const pctEl = document.getElementById('kpi-profit-pct');
     pctEl.textContent = fmtPercent(profitPct) + ' к вложенному';
@@ -288,6 +289,72 @@
     });
   };
 
+  /* ---------- Sponsored ad card ---------- */
+  const createAdCard = (ad) => {
+    const card = document.createElement('article');
+    card.className = 'feed-card feed-card-ad';
+    card.dataset.adId = ad.id || '';
+
+    const link = document.createElement('a');
+    link.className = 'ad-link';
+    link.href = ad.href || '#';
+    link.target = '_blank';
+    link.rel = 'noopener sponsored';
+    link.setAttribute('aria-label', 'Реклама: ' + (ad.title || ad.sponsor || ''));
+
+    if (ad.type === 'video' && ad.video) {
+      const video = document.createElement('video');
+      video.className = 'ad-media';
+      video.src = ad.video;
+      if (ad.poster) video.poster = ad.poster;
+      video.muted = true;
+      video.loop = true;
+      video.playsInline = true;
+      video.autoplay = true;
+      video.preload = 'metadata';
+      link.appendChild(video);
+    } else if (ad.image) {
+      const img = document.createElement('img');
+      img.className = 'ad-media';
+      img.src = ad.image;
+      img.alt = ad.title || 'Реклама';
+      img.loading = 'lazy';
+      link.appendChild(img);
+    }
+
+    const body = document.createElement('div');
+    body.className = 'ad-body';
+
+    const sponsor = document.createElement('span');
+    sponsor.className = 'ad-sponsor';
+    sponsor.textContent = 'Спонсор: ' + (ad.sponsor || 'реклама');
+    body.appendChild(sponsor);
+
+    if (ad.title) {
+      const title = document.createElement('p');
+      title.className = 'ad-title';
+      title.textContent = ad.title;
+      body.appendChild(title);
+    }
+
+    if (ad.subtitle) {
+      const sub = document.createElement('p');
+      sub.className = 'ad-subtitle';
+      sub.textContent = ad.subtitle;
+      body.appendChild(sub);
+    }
+
+    link.appendChild(body);
+    card.appendChild(link);
+
+    const mark = document.createElement('span');
+    mark.className = 'ad-mark';
+    mark.textContent = 'Реклама' + (ad.erid ? ' • erid: ' + ad.erid : '');
+    card.appendChild(mark);
+
+    return card;
+  };
+
   /* ---------- Feed ---------- */
   const feedState = {
     query: '',
@@ -301,21 +368,17 @@
     const q = feedState.query.trim().toLowerCase();
     const filter = feedState.filter;
 
-    const filtered = [...dealsSorted]
+    const filtered = [...diarySorted]
       .reverse()
-      .filter((deal) => {
-        if (filter === 'payout') return hasPayout(deal);
-        if (filter !== 'all' && deal.type !== filter) return false;
+      .filter((entry) => {
+        if (filter === 'payout') return hasPayout(entry);
+        if (filter === 'deposit') return entry.deposit > 0;
         if (!q) return true;
         const haystack = (
-          deal.title +
+          entry.title +
           ' ' +
-          deal.note +
-          ' ' +
-          deal.asset +
-          ' ' +
-          deal.ticker +
-          (hasPayout(deal) ? ' ' + (PAYOUT_LABELS[deal.payout.kind] || PAYOUT_LABELS.other) : '')
+          (entry.note || '') +
+          (hasPayout(entry) ? ' ' + (PAYOUT_LABELS[entry.payout.kind] || PAYOUT_LABELS.other) : '')
         ).toLowerCase();
         return haystack.includes(q);
       });
@@ -330,7 +393,10 @@
       return;
     }
 
-    filtered.forEach((deal) => {
+    const ads = Array.isArray(window.INVESTUDENT_ADS) ? window.INVESTUDENT_ADS : [];
+    const showAds = filter === 'all' && !q;
+
+    filtered.forEach((entry, idx) => {
       const article = document.createElement('article');
       article.className = 'feed-card';
 
@@ -339,29 +405,30 @@
 
       const dayEl = document.createElement('span');
       dayEl.className = 'feed-card-day';
-      dayEl.textContent = 'День ' + deal.day;
+      dayEl.textContent = 'День ' + entry.day;
 
       const dateEl = document.createElement('span');
       dateEl.className = 'feed-card-date';
-      dateEl.textContent = fmtDate(deal.date);
+      dateEl.textContent = fmtDate(entry.date);
 
       const tagsWrap = document.createElement('div');
       tagsWrap.className = 'feed-card-tags';
 
-      // Второй флажок — выплата — левее тега актива
-      if (hasPayout(deal)) {
+      if (hasPayout(entry)) {
         const payoutTag = document.createElement('span');
         payoutTag.className = 'feed-payout-tag';
-        payoutTag.dataset.kind = deal.payout.kind || 'other';
-        payoutTag.textContent = fmtPayout(deal.payout);
+        payoutTag.dataset.kind = entry.payout.kind || 'other';
+        payoutTag.textContent = fmtPayout(entry.payout);
         tagsWrap.appendChild(payoutTag);
       }
 
-      const tag = document.createElement('span');
-      tag.className = 'feed-asset-tag';
-      tag.dataset.type = deal.type;
-      tag.textContent = deal.asset + ' • ' + fmtMoney(deal.amount);
-      tagsWrap.appendChild(tag);
+      if (entry.deposit > 0) {
+        const depositTag = document.createElement('span');
+        depositTag.className = 'feed-asset-tag';
+        depositTag.dataset.type = 'deposit';
+        depositTag.textContent = '+' + fmtMoney(entry.deposit);
+        tagsWrap.appendChild(depositTag);
+      }
 
       head.appendChild(dayEl);
       head.appendChild(dateEl);
@@ -369,17 +436,26 @@
 
       const title = document.createElement('h3');
       title.className = 'feed-card-title';
-      title.textContent = deal.title;
+      title.textContent = entry.title;
 
       const text = document.createElement('p');
       text.className = 'feed-card-text';
-      text.textContent = deal.note;
+      text.textContent = entry.note || '';
 
       article.appendChild(head);
       article.appendChild(title);
       article.appendChild(text);
 
       list.appendChild(article);
+
+      // Спонсорский блок после указанной карточки (только в общей ленте)
+      if (showAds) {
+        ads.forEach((ad) => {
+          if (ad && ad.enabled && ad.position === idx) {
+            list.appendChild(createAdCard(ad));
+          }
+        });
+      }
     });
   };
 
@@ -387,10 +463,12 @@
     const search = document.getElementById('feedSearch');
     const filterChips = document.querySelectorAll('.filter-chips .chip');
 
-    search.addEventListener('input', () => {
-      feedState.query = search.value;
-      renderFeed();
-    });
+    if (search) {
+      search.addEventListener('input', () => {
+        feedState.query = search.value;
+        renderFeed();
+      });
+    }
 
     filterChips.forEach((chip) => {
       chip.addEventListener('click', () => {
@@ -403,46 +481,47 @@
   };
 
   /* ---------- Portfolio table ---------- */
+  const portfolioState = {
+    filter: 'all'
+  };
+
   const renderPortfolio = () => {
     const tbody = document.getElementById('portfolioBody');
     if (!tbody) return;
 
-    // Агрегируем позиции по тикеру
-    const positions = {};
-    dealsSorted.forEach((deal) => {
-      const key = deal.ticker;
-      if (!positions[key]) {
-        positions[key] = {
-          ticker: deal.ticker,
-          asset: deal.asset,
-          type: deal.type,
-          units: 0,
-          cost: 0
-        };
-      }
-      positions[key].units += deal.units;
-      positions[key].cost += deal.amount;
-    });
+    const filter = portfolioState.filter;
 
-    const rows = Object.values(positions).map((pos) => {
-      const currentPrice = DATA.prices[pos.ticker] ?? 1;
-      const currentValue = pos.units * currentPrice;
-      const avgPrice = pos.units > 0 ? pos.cost / pos.units : 0;
-      const profit = currentValue - pos.cost;
-      const profitPct = pos.cost > 0 ? (profit / pos.cost) * 100 : 0;
-      return { ...pos, currentPrice, currentValue, avgPrice, profit, profitPct };
-    });
+    const rows = DATA.positions
+      .filter((pos) => filter === 'all' || pos.type === filter)
+      .map((pos) => ({
+        ticker: pos.ticker,
+        asset: pos.asset,
+        type: pos.type,
+        units: pos.units,
+        value: pos.value,
+        price: pos.price
+      }));
 
-    const totalValue = rows.reduce((sum, r) => sum + r.currentValue, 0);
+    const totalValue = rows.reduce((sum, r) => sum + r.value, 0);
 
-    rows.sort((a, b) => b.currentValue - a.currentValue);
+    rows.sort((a, b) => b.value - a.value);
 
     tbody.innerHTML = '';
+
+    if (rows.length === 0) {
+      const tr = document.createElement('tr');
+      const td = document.createElement('td');
+      td.colSpan = 5;
+      td.className = 'portfolio-empty';
+      td.textContent = 'В этой категории пока нет активов.';
+      tr.appendChild(td);
+      tbody.appendChild(tr);
+      return;
+    }
 
     rows.forEach((row) => {
       const tr = document.createElement('tr');
 
-      // Ticker and name
       const tdName = document.createElement('td');
       const wrap = document.createElement('div');
       wrap.className = 'ticker-cell';
@@ -456,7 +535,6 @@
       wrap.appendChild(descEl);
       tdName.appendChild(wrap);
 
-      // Units
       const tdUnits = document.createElement('td');
       tdUnits.className = 'num';
       tdUnits.textContent = row.units.toLocaleString('ru-RU', {
@@ -464,37 +542,38 @@
         maximumFractionDigits: 4
       });
 
-      // Average price
-      const tdAvg = document.createElement('td');
-      tdAvg.className = 'num';
-      tdAvg.textContent = fmtMoneyExact(row.avgPrice);
+      const tdPrice = document.createElement('td');
+      tdPrice.className = 'num';
+      tdPrice.textContent = fmtMoneyExact(row.price);
 
-      // Current value
       const tdValue = document.createElement('td');
       tdValue.className = 'num';
-      tdValue.textContent = fmtMoney(row.currentValue);
+      tdValue.textContent = fmtMoney(row.value);
 
-      // Share
       const tdShare = document.createElement('td');
       tdShare.className = 'num';
-      const share = totalValue > 0 ? (row.currentValue / totalValue) * 100 : 0;
+      const share = totalValue > 0 ? (row.value / totalValue) * 100 : 0;
       tdShare.textContent = share.toFixed(1) + '%';
-
-      // Profit
-      const tdProfit = document.createElement('td');
-      tdProfit.className = 'num ' + (row.profit >= 0 ? 'positive' : 'negative');
-      tdProfit.textContent =
-        (row.profit >= 0 ? '+' : '') + fmtMoney(row.profit) +
-        ' (' + fmtPercent(row.profitPct) + ')';
 
       tr.appendChild(tdName);
       tr.appendChild(tdUnits);
-      tr.appendChild(tdAvg);
+      tr.appendChild(tdPrice);
       tr.appendChild(tdValue);
       tr.appendChild(tdShare);
-      tr.appendChild(tdProfit);
 
       tbody.appendChild(tr);
+    });
+  };
+
+  const initPortfolioControls = () => {
+    const chips = document.querySelectorAll('.portfolio-controls .chip');
+    chips.forEach((chip) => {
+      chip.addEventListener('click', () => {
+        chips.forEach((c) => c.classList.remove('is-active'));
+        chip.classList.add('is-active');
+        portfolioState.filter = chip.dataset.portfolioFilter;
+        renderPortfolio();
+      });
     });
   };
 
@@ -505,6 +584,7 @@
     renderChart(currentRange);
     initTabs();
     initFeedControls();
+    initPortfolioControls();
     renderFeed();
     renderPortfolio();
   };
